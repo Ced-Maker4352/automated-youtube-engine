@@ -6,6 +6,7 @@ from src.script_generator import ScriptGenerator
 from src.tts_generator import TTSGenerator
 from src.asset_sourcer import AssetSourcer
 from src.video_assembler import VideoAssembler
+from src.thumbnail_generator import ThumbnailGenerator
 from src.notifier import Notifier
 from src.uploader import YouTubeUploader
 
@@ -17,6 +18,7 @@ def main():
     tts_gen = TTSGenerator()
     sourcer = AssetSourcer()
     assembler = VideoAssembler()
+    thumbnail_gen = ThumbnailGenerator()
     notifier = Notifier()
     uploader = YouTubeUploader()
 
@@ -60,9 +62,20 @@ def main():
     assembler.assemble_video(scenes_metadata, final_video_path)
     print(f"Video saved to {{final_video_path}}")
 
+    print("\n--- Phase 7: Generating Thumbnail ---")
+    thumbnail_path = "final_thumbnail.jpg"
+    thumbnail_gen.create_thumbnail(
+        script.get('thumbnail_hook', "WATCH THIS"), 
+        script['title'], 
+        thumbnail_path
+    )
+    print(f"Thumbnail saved to {{thumbnail_path}}")
+
     print("\n--- Phase 5: Notification & Approval ---")
     notifier.send_message(f"New video ready for approval: {{script['title']}}")
     notifier.send_video(final_video_path, caption=script['title'])
+    # Also send thumbnail to Telegram
+    # notifier.send_photo(thumbnail_path, caption="Custom Thumbnail") # (Optional method to add to notifier)
     
     print("\nOrchestration finished. Waiting for manual approval before uploading...")
     # In a full automation, we'd have a webhook listener here.
@@ -70,12 +83,14 @@ def main():
     confirm = input("Type 'UPLOAD' to publish to YouTube (Private): ")
     if confirm.upper() == "UPLOAD":
         uploader.authenticate()
-        uploader.upload_video(
+        response = uploader.upload_video(
             final_video_path,
             script['title'],
             script['description'],
             script['tags']
         )
+        if response and 'id' in response:
+            uploader.set_thumbnail(response['id'], thumbnail_path)
 
 if __name__ == "__main__":
     main()

@@ -54,5 +54,18 @@ class YouTubeUploader:
         print(f"Upload Complete! Video ID: {response.get('id')}")
         return response
 
+    def set_thumbnail(self, video_id, file_path):
+        if not self.youtube:
+            print("Error: Not authenticated. Call authenticate() first.")
+            return None
+
+        request = self.youtube.thumbnails().set(
+            videoId=video_id,
+            media_body=MediaFileUpload(file_path)
+        )
+        response = request.execute()
+        print(f"Thumbnail set successfully for Video ID: {video_id}")
+        return response
+
 if __name__ == "__main__":
     print("YouTubeUploader logic implemented.")

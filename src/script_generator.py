@@ -27,6 +27,7 @@ class ScriptGenerator:
             "title": "A catchy YouTube video title",
             "description": "SEO optimized description",
             "tags": ["tag1", "tag2", "tag3"],
+            "thumbnail_hook": "A 3-5 word high-impact text for the thumbnail (e.g. 'THE END IS NEAR')",
             "scenes": [
                 {{
                     "voiceover": "The text to be spoken in this scene.",
