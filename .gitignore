@@ -1,0 +1,15 @@
+# Environments
+venv/
+.env
+__pycache__/
+*.pyc
+
+# Data & Temp
+temp/
+output_video.mp4
+test_audio.mp3
+test_video.mp4
+
+# Sensitive Data
+client_secrets.json
+auth_token.json
